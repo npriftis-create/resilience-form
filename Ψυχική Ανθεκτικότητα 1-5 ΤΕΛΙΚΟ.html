@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Αυτοαξιολόγηση Ψυχικής Ανθεκτικότητας (1–5)</title>
+  <style>
+    :root{--bg:#f7f8fb;--card:#fff;--text:#111827;--muted:#6b7280;--primary:#2563eb;--border:#e5e7eb;--ok:#16a34a;--warn:#ea580c;--bad:#b91c1c}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial}
+    .container{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+    h1{font-size:clamp(20px,3.4vw,30px);margin:0}
+    .subtitle{color:var(--muted);font-size:14px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+    .note{background:#f8fafc;border:1px dashed var(--border);border-radius:12px;padding:12px;color:#0f172a}
+    .section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:18px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid var(--border);padding:10px;vertical-align:top}
+    th{background:#fafafa;font-weight:600;font-size:13px}
+    .qtext{font-size:14px}
+    .scale{white-space:nowrap}
+    .scale label{display:inline-flex;align-items:center;gap:4px;margin:2px 3px;padding:3px 6px;border-radius:8px;border:1px solid var(--border);cursor:pointer}
+    .scale input{accent-color:var(--primary)}
+    .legend{font-size:12px;color:var(--muted);margin-top:6px}
+    .controls{position:sticky;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;justify-content:flex-end;backdrop-filter:blur(6px)}
+    button{border:1px solid var(--primary);background:var(--primary);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:#fff;color:var(--primary)}
+    .results{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width:840px){.results{grid-template-columns:1fr 1fr}}
+    .res{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px}
+    .res h3{margin:0 0 6px;font-size:16px}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .lvl-low{background:#fee2e2;color:var(--bad);border:1px solid #fecaca}
+    .lvl-mid{background:#ffedd5;color:var(--warn);border:1px solid #fed7aa}
+    .lvl-high{background:#dcfce7;color:var(--ok);border:1px solid #bbf7d0}
+    .footer{font-size:12px;color:var(--muted);margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Τεστ Αυτο-αξιολόγησης Ψυχικής Ανθεκτικότητας</h1>
+        <div class="subtitle">Κλίμακα: 1 = διαφωνώ απόλυτα · 5 = συμφωνώ απόλυτα. Επιλέξτε έναν αριθμό (1–5) για κάθε δήλωση.</div>
+      </div>
+      <div>
+        <button class="secondary" id="printBtn" title="Εκτύπωση / PDF">🖨️ Εκτύπωση / PDF</button>
+      </div>
+    </header>
+
+    <div class="card note">
+      <strong>Οδηγίες:</strong> Αξιολογήστε τον εαυτό σας βάσει της κλίμακας: <strong>5 = συμφωνώ απόλυτα</strong>, <strong>1 = δεν ισχύει για μένα καθόλου</strong>. Αθροίζεται αυτόματα το <strong>σκορ κάθε δείκτη</strong> (άθροισμα 4 δηλώσεων: ελάχιστο 4 – μέγιστο 20) και εμφανίζεται το <strong>επίπεδο</strong> του δείκτη: Χαμηλό (4–10), Μέτριο (11–15), Υψηλό (16–20).
+    </div>
+
+    <form id="form">
+      <!-- 7 δείκτες × 4 δηλώσεις -->
+      <div class="card">
+        <h2 class="section-title">1. Έλεγχος σκέψεων</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec1"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">2. Έλεγχος της ζωής</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec2"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">3. Διαμόρφωση σχέσεων</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec3"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">4. Εστίαση στο «εδώ και τώρα»</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec4"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">5. Φροντίδα εαυτού</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec5"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">6. Υγιεινός τρόπος ζωής</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec6"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">7. Προσωπικές αξίες</h2>
+        <table>
+          <thead><tr><th>Δήλωση</th><th>Επιλογή (1–5)</th></tr></thead>
+          <tbody id="sec7"></tbody>
+        </table>
+        <div class="legend">4 δηλώσεις · Σκορ δείκτη: 4–20.</div>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="calcBtn">Υπολογισμός αποτελεσμάτων</button>
+        <button type="reset" class="secondary" id="resetBtn">Επαναφορά</button>
+      </div>
+    </form>
+
+    <div class="card" id="resultsCard" style="display:none;">
+      <h2 class="section-title">Αποτελέσματα ανά Δείκτη</h2>
+      <div class="results" id="results"></div>
+    </div>
+
+    <div class="footer">© Τα αποτελέσματα υπολογίζονται τοπικά στον περιηγητή.</div>
+  </div>
+
+  <script>
+    // Δηλώσεις ανά δείκτη (από το έγγραφο που μοιράστηκες)
+    const sections = {
+      sec1: {
+        title: '1. Έλεγχος σκέψεων',
+        items: [
+          'Αναγνωρίζω τις αρνητικές ή μη βοηθητικές σκέψεις μου.',
+          'Αντικαθιστώ αρνητικές σκέψεις με πιο ρεαλιστικές ή θετικές.',
+          'Διατηρώ τη συγκέντρωσή μου στις λύσεις και όχι στα προβλήματα.',
+          'Ελέγχω πώς οι σκέψεις μου επηρεάζουν τα συναισθήματα και τις αποφάσεις μου.'
+        ]
+      },
+      sec2: {
+        title: '2. Έλεγχος της ζωής',
+        items: [
+          'Πιστεύω ότι μπορώ να επηρεάσω την κατάσταση της ζωής μου.',
+          'Προγραμματίζω και οργανώνω τις δραστηριότητές μου.',
+          'Θέτω σαφείς προτεραιότητες στη ζωή μου.',
+          'Αισθάνομαι ότι μπορώ να επηρεάσω την πορεία της ζωής μου.'
+        ]
+      },
+      sec3: {
+        title: '3. Διαμόρφωση σχέσεων',
+        items: [
+          'Έχω τουλάχιστον ένα άτομο στη ζωή μου, με το οποίο μπορώ να μοιραστώ τα πάντα - καλά και κακά',
+          'Βρίσκω χρόνο για τους ανθρώπους που είναι σημαντικοί για μένα.',
+          'Υποστηρίζω άλλους και δέχομαι υποστήριξη από αυτούς.',
+          'Διατηρώ στενές και υγιείς σχέσεις με ανθρώπους που με εκτιμούν.'
+        ]
+      },
+      sec4: {
+        title: '4. Εστίαση στο «εδώ και τώρα»',
+        items: [
+          'Παρατηρώ τι συμβαίνει γύρω μου χωρίς να αποσπάται η προσοχή μου.',
+          'Απολαμβάνω τις στιγμές που ζω χωρίς να ανησυχώ για το παρελθόν ή το μέλλον.',
+          'Εστιάζω στις τρέχουσες δραστηριότητες και τις ολοκληρώνω με προσοχή.',
+          'Αντιλαμβάνομαι τις αισθήσεις και τις εμπειρίες μου χωρίς διάσπαση της προσοχής.'
+        ]
+      },
+      sec5: {
+        title: '5. Φροντίδα εαυτού',
+        items: [
+          'Αφιερώνω χρόνο για ξεκούραση και χαλάρωση.',
+          'Κάνω δραστηριότητες που μου φέρνουν χαρά και ικανοποίηση.',
+          'Φροντίζω την ψυχική και σωματική μου υγεία τακτικά.',
+          'Αναγνωρίζω πότε χρειάζομαι βοήθεια.'
+        ]
+      },
+      sec6: {
+        title: '6. Υγιεινός τρόπος ζωής',
+        items: [
+          'Προσέχω τη διατροφή μου και τρώω ισορροπημένα.',
+          'Κάνω σε τακτική βάση σωματική άσκηση.',
+          'Διασφαλίζω επαρκή ύπνο και ξεκούραση.',
+          'Αποφεύγω συνήθειες που βλάπτουν την υγεία μου, όπως υπερβολικό αλκοόλ ή κάπνισμα.'
+        ]
+      },
+      sec7: {
+        title: '7. Προσωπικές αξίες',
+        items: [
+          'Δρω σύμφωνα με τις προσωπικές μου αξίες.',
+          'Αναγνωρίζω τι είναι σημαντικό για εμένα στη ζωή.',
+          'Αποφεύγω ενέργειες που έρχονται σε σύγκρουση με τις αξίες μου.',
+          'Λαμβάνω αποφάσεις που αντικατοπτρίζουν τα πιστεύω μου.'
+        ]
+      }
+    };
+
+    function renderSection(secId){
+      const tbody = document.getElementById(secId);
+      const arr = sections[secId].items;
+      arr.forEach((text, idx)=>{
+        const qId = `${secId}_q${idx+1}`;
+        const tr = document.createElement('tr');
+        const tdText = document.createElement('td'); tdText.className='qtext'; tdText.textContent = `${idx+1}. ${text}`;
+        const tdScale = document.createElement('td'); tdScale.className='scale';
+        for(let v=1; v<=5; v++){
+          const label = document.createElement('label');
+          const input = document.createElement('input');
+          input.type='radio'; input.name=qId; input.value=String(v); input.required=true;
+          const span = document.createElement('span'); span.textContent = v;
+          label.appendChild(input); label.appendChild(span);
+          tdScale.appendChild(label);
+        }
+        tr.appendChild(tdText); tr.appendChild(tdScale); tbody.appendChild(tr);
+      });
+    }
+
+    Object.keys(sections).forEach(secId => renderSection(secId));
+
+    function sum(values){return values.reduce((a,b)=>a+b,0)}
+
+    function levelOf(total){
+      if(total <= 10) return {label:'Χαμηλό (4–10)', cls:'lvl-low'};   // 4–10
+      if(total <= 15) return {label:'Μέτριο (11–15)', cls:'lvl-mid'};  // 11–15
+      return {label:'Υψηλό (16–20)', cls:'lvl-high'};                 // 16–20
+    }
+
+    function calculate(){
+      const resultsEl = document.getElementById('results');
+      resultsEl.innerHTML = '';
+      let anyMissing = false;
+
+      for(const secId of Object.keys(sections)){
+        const items = sections[secId].items;
+        const values = [];
+        items.forEach((_, idx)=>{
+          const name = `${secId}_q${idx+1}`;
+          const checked = document.querySelector(`input[name="${name}"]:checked`);
+          values.push(checked ? Number(checked.value) : NaN);
+        });
+        if(values.some(v=>Number.isNaN(v))) anyMissing = true;
+        const total = sum(values.filter(v=>!Number.isNaN(v)));
+        const lvl = levelOf(total);
+        const card = document.createElement('div'); card.className='res';
+        card.innerHTML = `
+          <h3>${sections[secId].title}</h3>
+          <p><strong>Σκορ δείκτη:</strong> ${total} / 20</p>
+          <p><strong>Επίπεδο:</strong> <span class="badge ${lvl.cls}">${lvl.label}</span></p>
+        `;
+        resultsEl.appendChild(card);
+      }
+
+      if(anyMissing){
+        alert('Παρακαλώ απαντήστε σε όλες τις δηλώσεις πριν τον υπολογισμό.');
+        return;
+      }
+
+      document.getElementById('resultsCard').style.display = 'block';
+      window.scrollTo({ top: document.getElementById('resultsCard').offsetTop - 10, behavior: 'smooth' });
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      document.getElementById('resultsCard').style.display='none';
+    });
+  </script>
+</body>
+</html>
